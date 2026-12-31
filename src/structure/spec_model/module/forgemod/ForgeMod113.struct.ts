@@ -76,10 +76,14 @@ export class ForgeModStructure113 extends BaseForgeModStructure<ModsToml> {
         }
 
         let raw: Buffer | undefined
-        try {
-            raw = zip.entryDataSync('META-INF/mods.toml')
-        } catch(err) {
-            // ignored
+        // NeoForge has its own file since 1.20.5. A mod for both has the two of them.
+        for (const file of ['META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
+            try {
+                raw = zip.entryDataSync(file)
+                break
+            } catch(err) {
+                // ignored
+            }
         }
 
         if (raw) {

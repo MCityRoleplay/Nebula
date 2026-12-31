@@ -13,6 +13,8 @@ import { MinecraftVersion } from '../../util/MinecraftVersion.js'
 import { addSchemaToObject, SchemaTypes } from '../../util/SchemaUtil.js'
 import { isValidUrl } from '../../util/StringUtils.js'
 import { FabricResolver } from '../../resolver/fabric/Fabric.resolver.js'
+import { NeoForgeResolver } from '../../resolver/neoforge/NeoForge.resolver.js'
+import { ForgeModStructure113 } from './module/forgemod/ForgeMod113.struct.js'
 
 export interface CreateServerResult {
     modContainer?: string
@@ -56,6 +58,7 @@ export class ServerStructure extends BaseModelStructure<Server> {
             version?: string
             forgeVersion?: string
             fabricVersion?: string
+            neoforgeVersion?: string
         }
     ): Promise<CreateServerResult | null> {
         const effectiveId = ServerStructure.getEffectiveId(id, minecraftVersion)
@@ -99,6 +102,19 @@ export class ServerStructure extends BaseModelStructure<Server> {
             await fms.init()
             modContainer = fms.getContainerDirectory()
             serverMetaOpts.fabricVersion = options.fabricVersion
+        }
+
+        if (options.neoforgeVersion != null) {
+            const fms = new ForgeModStructure113(
+                absoluteServerRoot,
+                relativeServerRoot,
+                this.baseUrl,
+                minecraftVersion,
+                []
+            )
+            await fms.init()
+            modContainer = fms.getContainerDirectory()
+            serverMetaOpts.neoforgeVersion = options.neoforgeVersion
         }
 
         const serverMeta: ServerMeta = addSchemaToObject(
@@ -219,6 +235,25 @@ export class ServerStructure extends BaseModelStructure<Server> {
 
                     const fabricModModules = await fabricModStruct.getSpecModel()
                     modules.push(...fabricModModules)
+                }
+
+                if(serverMeta.neoforge) {
+                    const neoforgeResolver = new NeoForgeResolver(dirname(this.containerDirectory), '', this.baseUrl, serverMeta.neoforge.version, minecraftVersion)
+                    if (!neoforgeResolver.isForVersion(minecraftVersion, serverMeta.neoforge.version)) {
+                        throw new Error(`NeoForge ${serverMeta.neoforge.version} for Minecraft ${minecraftVersion} is not supported!`)
+                    }
+
+                    modules.push(await neoforgeResolver.getModule())
+
+                    const neoforgeModStruct = new ForgeModStructure113(
+                        absoluteServerRoot,
+                        relativeServerRoot,
+                        this.baseUrl,
+                        minecraftVersion,
+                        untrackedFiles
+                    )
+
+                    modules.push(...await neoforgeModStruct.getSpecModel())
                 }
 
                 const libraryStruct = new LibraryStructure(absoluteServerRoot, relativeServerRoot, this.baseUrl, minecraftVersion, untrackedFiles)

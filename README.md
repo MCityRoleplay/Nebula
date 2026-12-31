@@ -111,9 +111,15 @@ Options:
   * OPTIONAL (default: null)
   * If not provided fabric will not be enabled.
   * You can provide either `latest` or `recommended` to use the latest/recommended version of fabric.
+* `--neoforge <string>` Specify NeoForge version (ex. 21.1.269). Only versions for Minecraft 1.21.1 are supported.
+  * OPTIONAL (default: null)
+  * If not provided NeoForge will not be enabled.
 
 > [!NOTE]  
-> Forge and fabric cannot be used together on the same server. This command will fail if both are provided.
+> Forge, fabric and NeoForge cannot be used together on the same server. This command will fail if more than one is provided.
+
+> [!NOTE]  
+> The mods of a NeoForge server go in `forgemods`, like those of Forge. Nothing of Minecraft is copied to the root: the list names the NeoForge installer, and the launcher runs it on the computer of each player.
 
 >
 > Example Usage

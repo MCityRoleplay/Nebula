@@ -180,7 +180,12 @@ const generateServerCommand: CommandModule = {
                 describe: 'Fabric version.',
                 type: 'string'
             })
-            .conflicts('forge', 'fabric')
+            .option('neoforge', {
+                describe: 'NeoForge version.',
+                type: 'string'
+            })
+            .conflicts('forge', ['fabric', 'neoforge'])
+            .conflicts('fabric', 'neoforge')
     },
     handler: async (argv) => {
         argv.root = getRoot()
@@ -188,7 +193,8 @@ const generateServerCommand: CommandModule = {
         logger.debug(`Root set to ${argv.root}`)
         logger.debug(`Generating server ${argv.id} for Minecraft ${argv.version}.`,
             `\n\t└ Forge version: ${argv.forge}`,
-            `\n\t└ Fabric version: ${argv.fabric}`
+            `\n\t└ Fabric version: ${argv.fabric}`,
+            `\n\t└ NeoForge version: ${argv.neoforge}`
         )
 
         const minecraftVersion = new MinecraftVersion(argv.version as string)
@@ -206,7 +212,7 @@ const generateServerCommand: CommandModule = {
                 logger.error('┃                                                         ┃')
                 logger.error('┃    Forge 1.20.3+ removed support for --fml.modLists.    ┃')
                 logger.error('┃  Helios Launcher can no longer load mods through Forge. ┃')
-                logger.error('┃      Please use Fabric or await NeoForged Support.      ┃')
+                logger.error('┃             Please use Fabric or NeoForge.              ┃')
                 logger.error('┃                                                         ┃')
                 logger.error('┃                     !!  WARNING !!                      ┃')
                 logger.error('┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛')
@@ -228,7 +234,8 @@ const generateServerCommand: CommandModule = {
             minecraftVersion,
             {
                 forgeVersion: argv.forge as string,
-                fabricVersion: argv.fabric as string
+                fabricVersion: argv.fabric as string,
+                neoforgeVersion: argv.neoforge as string
             }
         )
     }
